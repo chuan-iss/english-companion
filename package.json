@@ -1,6 +1,6 @@
 {
   "name": "english-companion",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "description": "Personal English reading and commenting companion for Quicker and Chrome",
   "main": "app/main.cjs",

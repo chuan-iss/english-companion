@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), api=window.companion;
-let mode='comment',models=[],busy=false,meta={},resultMeta=null,raw='',streamPrefix='',started=0,firstAt=0,activeJob=null;
+let mode='comment',models=[],busy=false,meta={},resultMeta=null,raw='',streamPrefix='',started=0,firstAt=0,activeJob=null,retryMessage='';
 const status=t=>$('#status').textContent=t;
 const render=()=>{$('#output').innerHTML=window.renderMarkdown(raw);};
 function setMode(m){mode=m==='ask'?'translate':m;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));$('#commentOptions').hidden=mode!=='comment';$('#generate').textContent=mode==='comment'?'生成三版参考':'翻译并解释';}
@@ -18,13 +18,14 @@ $('#theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.set
 function clearResult(){raw='';resultMeta=null;render();$('#followup').value='';}
 $('#paste').onclick=async()=>{if(busy){status('正在生成，请先停止再读取剪贴板。');return;}try{const text=await api.call('clipboard');if(!text.trim()){status('剪贴板没有文字。请先选中文字并按 Ctrl+C。');return;}$('#source').value=text;$('#context').value='';meta={};clearResult();$('#origin').textContent='来源：剪贴板';$('#coverage').textContent='无网页上下文';status(`已读取 ${text.length} 个字符，正在处理…`);launch();}catch(e){status('读取失败：'+e.message);}};
 api.on('capture',data=>{if(busy){status('正在生成上一条结果。本次取词未载入，请完成后重新触发。');return;}meta=data;$('#source').value=data.source;const context=data.context?.trim()||(data.title?`[页面标题，不等于帖子正文]\n${data.title}`:'');$('#context').value=context;$('#origin').textContent=data.title?`页面标题：${data.title}`:data.url;$('#coverage').textContent=data.context?.trim()?`${context.length} 字 · ${data.coverage||'局部文字'}`:data.title?'仅页面标题 · 未获取正文':'未获取上下文';$('#contextDetails').title='点击展开，查看实际发送给模型的文字';clearResult();setMode(data.mode);if(data.mode==='ask'){$('#followup').focus();status('已带入选区及上下文，直接在下方提问即可。');}else launch();});
-api.on('serviceError',status);api.on('delta',d=>{if(!busy)return;if(!firstAt){firstAt=performance.now();status(`开始显示 · 首字 ${((firstAt-started)/1000).toFixed(1)} 秒`);}raw+=d;render();});
+api.on('serviceError',status);api.on('delta',d=>{if(!busy)return;retryMessage='';if(!firstAt){firstAt=performance.now();status(`开始显示 · 首字 ${((firstAt-started)/1000).toFixed(1)} 秒`);}raw+=d;render();});
+api.on('retry',message=>{if(busy){retryMessage=message;status(message);}});
 async function generate(ask=false){
  await ready;
  if(busy)return;if(!$('#source').value.trim()){status('请先获取文字。');return;}if(ask&&!$('#followup').value.trim()){status('请在结果下方填写追问。');$('#followup').focus();return;}
  const previous=raw;const data={...meta,source:$('#source').value,context:$('#context').value,mode:ask?'ask':mode,question:ask?$('#followup').value:$('#question').value,previousAnswer:ask?previous:'',emotion:selected('emotion'),intent:selected('intent'),model:$('#model').value,effort:$('#effort').value};
- busy=true;$('#generate').hidden=true;$('#ask').disabled=true;$('#cancel').hidden=false;started=performance.now();firstAt=0;streamPrefix=ask?`${previous}\n\n**追问：${data.question}**\n\n`:'';raw=streamPrefix;render();resultMeta=null;status('正在生成…');
- const clock=setInterval(()=>{if(!firstAt)status(`等待模型首字 · ${((performance.now()-started)/1000).toFixed(0)} 秒`);},1000);
+ busy=true;retryMessage='';$('#generate').hidden=true;$('#ask').disabled=true;$('#cancel').hidden=false;started=performance.now();firstAt=0;streamPrefix=ask?`${previous}\n\n**追问：${data.question}**\n\n`:'';raw=streamPrefix;render();resultMeta=null;status('正在生成…');
+ const clock=setInterval(()=>{if(!firstAt)status(`${retryMessage||'等待模型首字'} · ${((performance.now()-started)/1000).toFixed(0)} 秒`);},1000);
  try{const output=await api.call('generate',data);raw=streamPrefix+output;render();resultMeta=data;status(`已完成 · ${((performance.now()-started)/1000).toFixed(1)} 秒${firstAt?` · 首字 ${((firstAt-started)/1000).toFixed(1)} 秒`:''}`);if(ask)$('#followup').value='';}
  catch(e){status(e.message);if(raw!==streamPrefix){raw+='\n\n[请求未完成，以上为部分结果]';render();}}
  finally{clearInterval(clock);busy=false;$('#generate').hidden=false;$('#ask').disabled=false;$('#cancel').hidden=true;}

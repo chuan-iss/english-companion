@@ -33,6 +33,7 @@ async function boot(){
  win.webContents.on('render-process-gone',(_,details)=>trace('renderer gone '+JSON.stringify(details)));
  ai=new AI(path.join(app.getPath('userData'),'empty'));
  ai.on('delta',d=>send('delta',d));
+ ai.on('retry',message=>send('retry',message));
  ai.on('notification',m=>{if(m.method==='account/login/completed')send('loginDone',{success:m.params.success,error:m.params.error});});
  server=http.createServer((req,res)=>{
    const origin=req.headers.origin || '';

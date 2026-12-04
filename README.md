@@ -4,7 +4,7 @@
 
 English Companion 是一个运行在 Windows 上、配合 Chrome 使用的英语助手。读帖子时，用 **Translate** 理解内容；想回复时，先用中文或英文写下自己的想法，再用 **Polish** 获得三版自然的英文表达，并学习其中的修改。
 
-当前版本：**0.3.1 试用版**。Quicker 是可选的快捷入口。
+当前版本：**0.3.2 试用版**。Quicker 是可选的快捷入口。
 
 ## 为什么做这个工具
 
@@ -89,7 +89,7 @@ English Companion 是一个运行在 Windows 上、配合 Chrome 使用的英语
 
 ### 使用完整便携包
 
-从 [GitHub Releases 下载完整便携包](https://github.com/chuan-iss/english-companion/releases/tag/v0.3.1)，选择 `EnglishCompanion-0.3.1-win-x64.zip`。首次使用下载完整包，已有安装使用 `update.zip` 更新。仓库的「Download ZIP」用于下载源码。
+从 [GitHub Releases 下载完整便携包](https://github.com/chuan-iss/english-companion/releases/tag/v0.3.2)，选择 `EnglishCompanion-0.3.2-win-x64.zip`。首次使用或从 0.3.1 升级，请下载完整包（内置 Codex 已升级至 0.174.0）；相同运行环境的后续更新可使用 `update.zip`。仓库的「Download ZIP」用于下载源码。
 
 下载后：
 
